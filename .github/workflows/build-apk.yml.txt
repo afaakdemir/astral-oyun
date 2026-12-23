@@ -1,0 +1,54 @@
+name: Android APK Derle
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Java 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Paketleri yükle
+        run: npm install
+
+      - name: Android projesini oluştur
+        run: npx cap add android
+
+      - name: Özel ikonu uygula
+        run: npx -y @capacitor/assets generate --android --iconBackgroundColor '#08121e' --iconBackgroundColorDark '#08121e'
+
+      - name: Dikey ekran ve Tam Ekran ayarı
+        run: |
+          sed -i 's/<activity/<activity android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's|</style>|    <item name="android:windowFullscreen">true</item>\n    </style>|' android/app/src/main/res/values/styles.xml
+
+      - name: Web dosyalarını senkronize et
+        run: npx cap sync android
+
+      - name: APK derle (Debug)
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: APK dosyasını dışa aktar
+        uses: actions/upload-artifact@v4
+        with:
+          name: ASTRAL-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
