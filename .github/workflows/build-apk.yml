@@ -30,7 +30,13 @@ jobs:
       - name: Android projesini oluştur
         run: npx cap add android
 
-      - name: Dikey ekran kilidi ekle (Portrait)
+      - name: Özel ikonu uygula
+        run: |
+          if [ -f "assets/icon.png" ]; then
+            npx @capacitor/assets generate --android --iconBackgroundColor '#08121e' --iconBackgroundColorDark '#08121e'
+          fi
+
+      - name: Dikey ekran ve Tam Ekran (Fullscreen) ayarı
         run: |
           python3 -c '
           p = "android/app/src/main/AndroidManifest.xml"
@@ -38,6 +44,12 @@ jobs:
           if "screenOrientation" not in s:
               s = s.replace("<activity", "<activity\n            android:screenOrientation=\"portrait\"", 1)
               open(p, "w", encoding="utf-8").write(s)
+
+          sp = "android/app/src/main/res/values/styles.xml"
+          st = open(sp, encoding="utf-8").read()
+          if "windowFullscreen" not in st:
+              st = st.replace("</style>", "    <item name=\"android:windowFullscreen\">true</item>\n    </style>", 1)
+              open(sp, "w", encoding="utf-8").write(st)
           '
 
       - name: Web dosyalarını senkronize et
@@ -54,3 +66,4 @@ jobs:
         with:
           name: ASTRAL-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+2
