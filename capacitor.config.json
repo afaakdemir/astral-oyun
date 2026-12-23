@@ -1,0 +1,8 @@
+{
+  "appId": "com.astral.kirilma",
+  "appName": "ASTRAL",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#08121e"
+  }
+}
