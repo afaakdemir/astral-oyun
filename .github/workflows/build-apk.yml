@@ -31,26 +31,12 @@ jobs:
         run: npx cap add android
 
       - name: Özel ikonu uygula
-        run: |
-          if [ -f "assets/icon.png" ]; then
-            npx @capacitor/assets generate --android --iconBackgroundColor '#08121e' --iconBackgroundColorDark '#08121e'
-          fi
+        run: npx -y @capacitor/assets generate --android --iconBackgroundColor '#08121e' --iconBackgroundColorDark '#08121e'
 
-      - name: Dikey ekran ve Tam Ekran (Fullscreen) ayarı
+      - name: Dikey ekran ve Tam Ekran ayarı
         run: |
-          python3 -c '
-          p = "android/app/src/main/AndroidManifest.xml"
-          s = open(p, encoding="utf-8").read()
-          if "screenOrientation" not in s:
-              s = s.replace("<activity", "<activity\n            android:screenOrientation=\"portrait\"", 1)
-              open(p, "w", encoding="utf-8").write(s)
-
-          sp = "android/app/src/main/res/values/styles.xml"
-          st = open(sp, encoding="utf-8").read()
-          if "windowFullscreen" not in st:
-              st = st.replace("</style>", "    <item name=\"android:windowFullscreen\">true</item>\n    </style>", 1)
-              open(sp, "w", encoding="utf-8").write(st)
-          '
+          sed -i 's/<activity/<activity android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's|</style>|    <item name="android:windowFullscreen">true</item>\n    </style>|' android/app/src/main/res/values/styles.xml
 
       - name: Web dosyalarını senkronize et
         run: npx cap sync android
